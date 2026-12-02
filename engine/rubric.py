@@ -1,3 +1,50 @@
+from pydantic import BaseModel
+
+
+class CreativeSignalsSchema(BaseModel):
+    hook: str
+    cta: str
+    visual_style: str
+    color_palette: str
+    faces_present: bool
+    product_visible: bool
+    offer_type: str
+    copy_tone: str
+    emotion_target: str
+    headline_strength: int
+    visual_hierarchy_clear: bool
+    estimated_audience: str
+
+
+class ScoreBreakdownSchema(BaseModel):
+    hook_clarity: float
+    cta_strength: float
+    visual_hierarchy: float
+    offer_urgency: float
+    emotional_resonance: float
+
+
+class ScoredAdSchema(BaseModel):
+    ad_id: str
+    score: float
+    score_breakdown: ScoreBreakdownSchema
+    verdict: str
+
+
+class CreativeIdeaSchema(BaseModel):
+    title: str
+    format: str
+    rationale: str
+
+
+class PortfolioReportSchema(BaseModel):
+    scored_ads: list[ScoredAdSchema]
+    top_performers: list[str]
+    bottom_performers: list[str]
+    pattern_analysis: str
+    creative_ideas: list[CreativeIdeaSchema]
+
+
 CREATIVE_SIGNAL_PROMPT = """
 You are a senior creative strategist. Inspect the ad image and return ONLY a JSON object
 with these exact keys (no markdown fences, no commentary):

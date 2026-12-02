@@ -24,6 +24,7 @@ class AdPulseSmokeTests(unittest.TestCase):
         body = status.json()
         self.assertTrue(body["ready"])
         self.assertGreaterEqual(body["cached_breakdowns"], 4)
+        self.assertIn("gemini_key_set", body)
 
         sample = self.client.get("/api/sample")
         self.assertEqual(sample.status_code, 200)

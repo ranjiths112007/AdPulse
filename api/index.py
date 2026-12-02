@@ -1,4 +1,3 @@
-import os
 import sys
 from pathlib import Path
 from typing import List
@@ -14,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from engine.auditor import (
     CREATIVES_DIR,
     IMAGE_EXTENSIONS,
+    _get_gemini_key,
     _read_cache,
     audit_uploaded_creatives,
     load_cached_audit,
@@ -58,7 +58,7 @@ async def health_check():
 
 @app.get("/api/status")
 async def workspace_status():
-    """Report sample creative count, cache readiness, and Groq key presence."""
+    """Report sample creative count, cache readiness, and Gemini key presence."""
     cache = _read_cache()
     disk_images = [p for ext in IMAGE_EXTENSIONS for p in CREATIVES_DIR.glob(ext)]
     cached_items = len([k for k in cache if k != "__report__"])
@@ -68,7 +68,7 @@ async def workspace_status():
         "cached_breakdowns": cached_items,
         "has_report": "__report__" in cache,
         "ready": cached_items > 0,
-        "groq_key_set": bool(os.environ.get("GROQ_API_KEY")),
+        "gemini_key_set": bool(_get_gemini_key()),
     }
 
 

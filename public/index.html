@@ -885,7 +885,7 @@ body {
     </div>
 
     <div class="ap-progress" id="apProgress"><div class="ap-progress-bar"></div></div>
-    <p class="ap-hint" style="margin-top:10px">Each creative runs one vision request (~2 s). A 10-image batch takes roughly 25 s.</p>
+    <p class="ap-hint" style="margin-top:10px">Each creative runs one Gemini Vision request.</p>
   </section>
 
   <!-- Shared Feedback -->
@@ -1049,7 +1049,7 @@ const AdPulse = (() => {
       const st = await res.json();
       const dot = byId('apStatusDot');
       const txt = byId('apStatusText');
-      if (st.groq_key_set) {
+      if (st.gemini_key_set) {
         dot.classList.remove('warn');
         txt.textContent = `Live Vision Ready · ${st.cached_breakdowns} cached`;
       } else {

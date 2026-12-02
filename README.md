@@ -1,6 +1,6 @@
 # AdPulse
 
-Visual ad creative audit and 10-point scoring studio built with FastAPI, Groq Vision (Llama 4 Scout 17B), and a motion-choreographed HTML5 workspace.
+Visual ad creative audit and 10-point scoring studio built with FastAPI, Google Gemini (`gemini-3.5-flash-lite`), and a motion-choreographed HTML5 workspace.
 
 ## What It Does
 
@@ -23,7 +23,7 @@ AdPulse/
 │   └── index.py          # FastAPI app and HTTP endpoints
 ├── engine/
 │   ├── __init__.py
-│   ├── auditor.py        # Image encoding, caching, and Groq calls
+│   ├── auditor.py        # Image encoding, caching, and Gemini calls
 │   └── rubric.py         # Signal extraction and scoring prompts
 ├── public/
 │   ├── index.html        # Single-page UI with GSAP/WAAPI motion
@@ -52,10 +52,10 @@ AdPulse/
    pip install -r requirements.txt
    ```
 
-3. Add your Groq API key to `.env` (only needed for live uploads; the sample audit works offline from `cache.json`):
+3. Set `GEMINI_API_KEY` in your environment or `.env` (only needed for live uploads; the sample audit works offline from `cache.json`):
 
    ```env
-   GROQ_API_KEY=your_groq_api_key_here
+   GEMINI_API_KEY=your_gemini_api_key_here
    ```
 
 4. Start the server:
@@ -70,7 +70,7 @@ AdPulse/
 
 - `GET /` — Serves `public/index.html`
 - `GET /health` — Returns `{"status": "ok", "app": "AdPulse"}`
-- `GET /api/status` — Disk image count, cache readiness, and `GROQ_API_KEY` status
+- `GET /api/status` — Disk image count, cache readiness, and `GEMINI_API_KEY` status
 - `GET /api/sample` — Returns the cached sample audit (`{breakdowns, report}`)
 - `POST /api/audit-uploads` — Multipart upload (`files`) of 2–15 images (max 10 MB each)
 
