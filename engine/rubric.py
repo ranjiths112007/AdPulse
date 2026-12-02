@@ -107,5 +107,5 @@ Return ONLY a JSON object with these exact keys (no markdown fences, no commenta
   ]
 }
 
-Be specific to the submitted brand. Include 3 to 5 creative_ideas.
+Be specific to the submitted brand. Keep each input's exact ad_id in scored_ads, top_performers, and bottom_performers. Include 3 to 5 creative_ideas.
 """.strip()

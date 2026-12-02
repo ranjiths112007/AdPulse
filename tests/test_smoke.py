@@ -1,7 +1,11 @@
 import unittest
+from io import BytesIO
+from unittest.mock import patch
+from PIL import Image
 from fastapi.testclient import TestClient
 
 from api.index import app
+from engine import auditor
 
 
 class AdPulseSmokeTests(unittest.TestCase):
@@ -39,6 +43,35 @@ class AdPulseSmokeTests(unittest.TestCase):
             files=[("files", ("one.png", b"fake-png-bytes", "image/png"))],
         )
         self.assertEqual(res.status_code, 400)
+
+    def test_duplicate_upload_filenames_get_unique_ad_ids(self) -> None:
+        buf = BytesIO()
+        Image.new("RGB", (32, 32), color="red").save(buf, format="JPEG")
+        jpeg_bytes = buf.getvalue()
+
+        with (
+            patch.object(auditor, "_create_gemini_client", return_value=object()),
+            patch.object(auditor, "_extract_creative_signals", side_effect=lambda *_a, **_kw: {"hook": "H", "cta": "C"}),
+            patch.object(
+                auditor,
+                "_score_portfolio",
+                side_effect=lambda _c, sigs: {
+                    "scored_ads": [{"ad_id": s["ad_id"], "score": 8.0} for s in sigs],
+                    "top_performers": [sigs[0]["ad_id"]],
+                    "bottom_performers": [],
+                    "pattern_analysis": "ok",
+                    "creative_ideas": [],
+                },
+            ),
+        ):
+            out = auditor.audit_uploaded_creatives([
+                ("images.jpg", jpeg_bytes),
+                ("images.jpg", jpeg_bytes),
+            ])
+
+        ids = [b["ad_id"] for b in out["breakdowns"]]
+        self.assertEqual(ids, ["ad_1", "ad_2"])
+        self.assertEqual([s["ad_id"] for s in out["report"]["scored_ads"]], ["ad_1", "ad_2"])
 
 
 if __name__ == "__main__":

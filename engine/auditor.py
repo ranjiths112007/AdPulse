@@ -106,7 +106,16 @@ def _score_portfolio(client, signals: list[dict]) -> dict:
             max_output_tokens=8192,
         ),
     )
-    return json.loads(res.text)
+    report = json.loads(res.text)
+    expected_ids = [s["ad_id"] for s in signals]
+    scored = report.get("scored_ads") or []
+    if len(scored) == len(expected_ids) and any(s.get("ad_id") not in expected_ids for s in scored):
+        remap = {s.get("ad_id"): exp for s, exp in zip(scored, expected_ids)}
+        for s, exp in zip(scored, expected_ids):
+            s["ad_id"] = exp
+        for key in ("top_performers", "bottom_performers"):
+            report[key] = [remap.get(x, x) for x in report.get(key, [])]
+    return report
 
 
 def load_sample_creatives() -> list[dict]:
@@ -169,7 +178,7 @@ def audit_uploaded_creatives(image_files: list[tuple[str, bytes]]) -> dict:
             jpeg_bytes, b64 = _encode_rgb_jpeg(img)
 
         sig = _extract_creative_signals(client, jpeg_bytes)
-        sig["ad_id"] = Path(filename).stem
+        sig["ad_id"] = f"ad_{idx + 1}"
         sig["filename"] = filename
         sig["image_b64"] = b64
         sig["image_path"] = None
