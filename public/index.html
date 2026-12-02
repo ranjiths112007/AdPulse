@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>AdPulse — Creative Audit &amp; Scoring Studio</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23111520'/%3E%3Crect x='4' y='13' width='4' height='7' rx='1.5' fill='%235b82ff'/%3E%3Crect x='10' y='8' width='4' height='12' rx='1.5' fill='%237b9bff'/%3E%3Crect x='16' y='4' width='4' height='16' rx='1.5' fill='%2334d399'/%3E%3C/svg%3E"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+<style>
+/* ── Design Tokens ────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --ap-bg:         #090b10;
+  --ap-surface:    #111520;
+  --ap-elevated:   #171c2b;
+  --ap-border:     rgba(255, 255, 255, 0.09);
+  --ap-border-hi:  rgba(129, 156, 255, 0.35);
+  --ap-ink:        #f3f5fa;
+  --ap-muted:      #9aa3b8;
+  --ap-accent:     #5b82ff;
+  --ap-accent-hi:  #7b9bff;
+  --ap-emerald:    #34d399;
+  --ap-amber:      #fbbf24;
+  --ap-coral:      #f87171;
+  --ap-radius:     14px;
+  --ap-radius-sm:  10px;
+  --ap-ease:       cubic-bezier(0.22, 1, 0.36, 1);
+  --ap-mono:       'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background:
+    radial-gradient(900px 480px at 12% -8%, rgba(91, 130, 255, 0.14), transparent 65%),
+    radial-gradient(760px 420px at 88% 4%, rgba(52, 211, 153, 0.08), transparent 60%),
+    var(--ap-bg);
+  color: var(--ap-ink);
+  font-size: 14px;
+  line-height: 1.55;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ap-shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 28px 22px 64px;
+}
+
+/* ── Topbar ───────────────────────────────────────────────────── */
+.ap-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--ap-border);
+  margin-bottom: 24px;
+}
+
+.ap-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ap-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, rgba(91,130,255,0.22), rgba(52,211,153,0.16));
+  border: 1px solid var(--ap-border-hi);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.ap-brand h1 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ap-ink);
+}
+
+.ap-brand p {
+  font-size: 12.5px;
+  color: var(--ap-muted);
+  margin-top: 1px;
+}
+
+.ap-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ap-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-border);
+  font-size: 12px;
+  color: var(--ap-muted);
+}
+
+.ap-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ap-emerald);
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+}
+
+.ap-status-dot.warn {
+  background: var(--ap-amber);
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.55);
+}
+
+/* ── View Switcher ────────────────────────────────────────────── */
+.ap-switcher {
+  display: inline-flex;
+  gap: 4px;
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-border);
+  border-radius: 11px;
+  padding: 4px;
+}
+
+.ap-switch-btn {
+  padding: 7px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--ap-muted);
+  transition: color .2s var(--ap-ease), background .2s var(--ap-ease);
+}
+
+.ap-switch-btn:hover { color: var(--ap-ink); }
+.ap-switch-btn.is-active {
+  background: var(--ap-elevated);
+  color: var(--ap-ink);
+  box-shadow: inset 0 0 0 1px var(--ap-border);
+}
+
+/* ── Buttons ──────────────────────────────────────────────────── */
+.ap-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: var(--ap-radius-sm);
+  border: 1px solid var(--ap-border);
+  background: var(--ap-elevated);
+  color: var(--ap-ink);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: transform .16s var(--ap-ease), background .16s, border-color .16s;
+}
+
+.ap-btn:hover:not(:disabled) {
+  background: #1e2538;
+  border-color: rgba(255,255,255,0.18);
+}
+
+.ap-btn:active:not(:disabled) { transform: translateY(1px); }
+
+.ap-btn-primary {
+  background: var(--ap-accent);
+  border-color: var(--ap-accent);
+  color: #ffffff;
+}
+
+.ap-btn-primary:hover:not(:disabled) {
+  background: var(--ap-accent-hi);
+  border-color: var(--ap-accent-hi);
+}
+
+.ap-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+/* ── Banners ──────────────────────────────────────────────────── */
+.ap-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-border);
+  border-radius: var(--ap-radius);
+  padding: 16px 20px;
+}
+
+.ap-banner-copy {
+  font-size: 13.5px;
+  color: var(--ap-muted);
+}
+
+.ap-banner-copy strong { color: var(--ap-ink); font-weight: 600; }
+
+.ap-error-banner {
+  display: none;
+  margin: 16px 0;
+  padding: 13px 16px;
+  border-radius: var(--ap-radius-sm);
+  background: rgba(248, 113, 113, 0.1);
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  color: #fecaca;
+  font-size: 13px;
+}
+
+/* ── Upload Workspace ─────────────────────────────────────────── */
+.ap-dropzone {
+  border: 1.5px dashed rgba(255, 255, 255, 0.16);
+  border-radius: var(--ap-radius);
+  background: var(--ap-surface);
+  padding: 44px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .2s var(--ap-ease), background .2s var(--ap-ease), box-shadow .2s var(--ap-ease);
+}
+
+.ap-dropzone:hover,
+.ap-dropzone.is-dragover {
+  border-color: var(--ap-accent);
+  background: rgba(91, 130, 255, 0.08);
+  box-shadow: 0 0 0 4px rgba(91, 130, 255, 0.12);
+}
+
+.ap-dropzone input { display: none; }
+
+.ap-drop-icon {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 12px;
+  border-radius: 12px;
+  background: var(--ap-elevated);
+  border: 1px solid var(--ap-border);
+  display: grid;
+  place-items: center;
+  color: var(--ap-accent-hi);
+}
+
+.ap-dropzone h2 { font-size: 15px; font-weight: 600; margin-bottom: 5px; }
+.ap-dropzone p  { font-size: 13px; color: var(--ap-muted); }
+.ap-link-text   { color: var(--ap-accent-hi); text-decoration: underline; text-underline-offset: 3px; }
+
+.ap-thumb-strip {
+  display: none;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.ap-thumb {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  border-radius: var(--ap-radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--ap-border);
+  background: var(--ap-elevated);
+}
+
+.ap-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.ap-thumb-rm {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(9, 11, 16, 0.78);
+  color: #fff;
+  font-size: 11px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.ap-upload-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.ap-hint { font-size: 12px; color: var(--ap-muted); }
+
+.ap-progress {
+  display: none;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--ap-elevated);
+  overflow: hidden;
+  margin-top: 14px;
+}
+
+.ap-progress-bar {
+  width: 35%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--ap-accent), var(--ap-emerald));
+  animation: apSlide 1.2s infinite ease-in-out;
+}
+
+@keyframes apSlide {
+  0%   { transform: translateX(-110%); }
+  100% { transform: translateX(320%); }
+}
+
+/* ── Loader ───────────────────────────────────────────────────── */
+.ap-loader {
+  display: none;
+  text-align: center;
+  padding: 64px 0;
+}
+
+.ap-spinner {
+  width: 34px;
+  height: 34px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  border: 2.5px solid var(--ap-border);
+  border-top-color: var(--ap-accent);
+  animation: apSpin 0.75s linear infinite;
+}
+
+@keyframes apSpin { to { transform: rotate(360deg); } }
+
+/* ── Dashboard Results ────────────────────────────────────────── */
+.ap-results { display: none; margin-top: 26px; }
+
+.ap-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.ap-kpi-tile {
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-border);
+  border-radius: var(--ap-radius);
+  padding: 16px 18px;
+}
+
+.ap-kpi-label {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ap-muted);
+  margin-bottom: 6px;
+}
+
+.ap-kpi-value {
+  font-family: var(--ap-mono);
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--ap-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.ap-kpi-sub {
+  font-size: 12px;
+  color: var(--ap-muted);
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Benchmark Chart & Rubric Bar ─────────────────────────────── */
+.ap-overview-row {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 14px;
+  margin-bottom: 26px;
+}
+
+.ap-panel {
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-border);
+  border-radius: var(--ap-radius);
+  padding: 18px 20px;
+}
+
+.ap-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.ap-panel-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ap-ink);
+}
+
+.ap-panel-note {
+  font-size: 11.5px;
+  color: var(--ap-muted);
+}
+
+.ap-bench-row {
+  display: grid;
+  grid-template-columns: 112px 1fr 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background .15s;
+}
+
+.ap-bench-row:hover { background: var(--ap-elevated); }
+
+.ap-bench-name {
+  font-size: 12px;
+  color: var(--ap-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ap-bench-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.07);
+  overflow: hidden;
+}
+
+.ap-bench-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--ap-accent), var(--ap-emerald));
+}
+
+.ap-bench-score {
+  font-family: var(--ap-mono);
+  font-size: 12px;
+  text-align: right;
+  color: var(--ap-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.ap-rubric-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ap-rubric-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--ap-elevated);
+}
+
+.ap-rubric-pts {
+  font-family: var(--ap-mono);
+  font-size: 12px;
+  color: var(--ap-accent-hi);
+}
+
+/* ── Section Header & Filters ─────────────────────────────────── */
+.ap-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 30px 0 16px;
+}
+
+.ap-section-head h2 {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.ap-filter-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ap-chip {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--ap-border);
+  background: var(--ap-surface);
+  color: var(--ap-muted);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all .15s;
+}
+
+.ap-chip:hover { color: var(--ap-ink); }
+.ap-chip.is-active {
+  background: rgba(91, 130, 255, 0.16);
+  border-color: var(--ap-border-hi);
+  color: var(--ap-ink);
+}
+
+/* ── Creative Cards ───────────────────────────────────────────── */
+.ap-creative-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+.ap-creative-card {
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-border);
+  border-radius: var(--ap-radius);
+  overflow: hidden;
+  transition: border-color .2s var(--ap-ease), transform .2s var(--ap-ease);
+}
+
+.ap-creative-card:hover {
+  border-color: rgba(255,255,255,0.18);
+  transform: translateY(-2px);
+}
+
+.ap-creative-card.is-highlighted {
+  border-color: var(--ap-accent);
+  box-shadow: 0 0 0 2px rgba(91, 130, 255, 0.25);
+}
+
+.ap-media-wrap {
+  position: relative;
+  height: 204px;
+  background: #0d1018;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.ap-media-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .35s var(--ap-ease);
+}
+
+.ap-creative-card:hover .ap-media-wrap img {
+  transform: scale(1.03);
+}
+
+.ap-zoom-hint {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(9, 11, 16, 0.72);
+  border: 1px solid var(--ap-border);
+  color: var(--ap-ink);
+  font-size: 11px;
+  opacity: 0;
+  transition: opacity .2s;
+}
+
+.ap-media-wrap:hover .ap-zoom-hint { opacity: 1; }
+
+.ap-card-body { padding: 16px; }
+
+.ap-card-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.ap-ring {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.ap-ring svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.ap-ring-val {
+  font-family: var(--ap-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ap-card-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.ap-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.ap-tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--ap-border);
+  background: var(--ap-elevated);
+  color: var(--ap-muted);
+}
+
+.ap-tag.standout {
+  border-color: rgba(52, 211, 153, 0.4);
+  background: rgba(52, 211, 153, 0.12);
+  color: var(--ap-emerald);
+}
+
+.ap-tag.weak {
+  border-color: rgba(248, 113, 113, 0.4);
+  background: rgba(248, 113, 113, 0.12);
+  color: var(--ap-coral);
+}
+
+.ap-verdict {
+  font-size: 12.5px;
+  color: var(--ap-muted);
+  margin-bottom: 12px;
+}
+
+.ap-factor-row {
+  display: grid;
+  grid-template-columns: 116px 1fr 30px;
+  align-items: center;
+  gap: 8px;
+  margin: 5px 0;
+  font-size: 11.5px;
+}
+
+.ap-factor-name { color: var(--ap-muted); }
+.ap-factor-track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.08);
+  overflow: hidden;
+}
+
+.ap-factor-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--ap-accent);
+}
+
+.ap-factor-val {
+  font-family: var(--ap-mono);
+  text-align: right;
+  color: var(--ap-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ap-drawer { margin-top: 12px; border-top: 1px solid var(--ap-border); padding-top: 10px; }
+.ap-drawer summary {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ap-accent-hi);
+  cursor: pointer;
+  list-style: none;
+}
+
+.ap-signal-table {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.ap-signal-table td {
+  padding: 5px 4px;
+  border-bottom: 1px solid var(--ap-border);
+  vertical-align: top;
+}
+
+.ap-signal-table td:first-child { color: var(--ap-muted); width: 38%; }
+
+/* ── Patterns & Concepts ──────────────────────────────────────── */
+.ap-pattern-card {
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-border);
+  border-radius: var(--ap-radius);
+  padding: 20px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: #dbe2f2;
+}
+
+.ap-concept-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.ap-concept-card {
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-border);
+  border-radius: var(--ap-radius);
+  padding: 18px;
+}
+
+.ap-concept-fmt {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(91, 130, 255, 0.14);
+  color: var(--ap-accent-hi);
+  margin-bottom: 10px;
+}
+
+.ap-concept-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.ap-concept-card p  { font-size: 12.5px; color: var(--ap-muted); line-height: 1.6; }
+
+/* ── Lightbox ─────────────────────────────────────────────────── */
+.ap-lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 7, 11, 0.84);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 50;
+}
+
+.ap-lightbox.is-open { display: flex; }
+
+.ap-lightbox-box {
+  max-width: 860px;
+  width: 100%;
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-border);
+  border-radius: var(--ap-radius);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+}
+
+.ap-lightbox-img {
+  background: #07090d;
+  display: grid;
+  place-items: center;
+  max-height: 75vh;
+}
+
+.ap-lightbox-img img {
+  max-width: 100%;
+  max-height: 75vh;
+  object-fit: contain;
+}
+
+.ap-lightbox-info {
+  padding: 20px;
+  overflow-y: auto;
+  max-height: 75vh;
+}
+
+.ap-lightbox-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+/* ── Responsive & Reduced Motion ──────────────────────────────── */
+@media (max-width: 860px) {
+  .ap-kpi-strip    { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ap-overview-row { grid-template-columns: 1fr; }
+  .ap-lightbox-box { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 520px) {
+  .ap-kpi-strip { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+<main class="ap-shell">
+  <header class="ap-topbar">
+    <div class="ap-brand">
+      <div class="ap-logo" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="13" width="4" height="8" rx="1.5" fill="#5b82ff"/>
+          <rect x="10" y="8" width="4" height="13" rx="1.5" fill="#7b9bff"/>
+          <rect x="17" y="3" width="4" height="18" rx="1.5" fill="#34d399"/>
+        </svg>
+      </div>
+      <div>
+        <h1>AdPulse</h1>
+        <p>Creative signal extraction &amp; 10-point scoring</p>
+      </div>
+    </div>
+
+    <div class="ap-topbar-right">
+      <div class="ap-status-chip" id="apStatusChip">
+        <span class="ap-status-dot" id="apStatusDot"></span>
+        <span id="apStatusText">Checking workspace…</span>
+      </div>
+      <nav class="ap-switcher" aria-label="Workspace mode">
+        <button class="ap-switch-btn is-active" id="apNavSample" onclick="AdPulse.switchMode('sample')">Sample Audit</button>
+        <button class="ap-switch-btn" id="apNavUpload" onclick="AdPulse.switchMode('upload')">Upload Creatives</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Sample Mode Panel -->
+  <section id="apViewSample">
+    <div class="ap-banner">
+      <div class="ap-banner-copy">
+        Pre-cached sample set: <strong>OnePlus active Meta creatives</strong>. Inspect scores below or switch to <strong>Upload Creatives</strong> for a live batch.
+      </div>
+      <button class="ap-btn ap-btn-primary" onclick="AdPulse.loadSample()">Reload Sample</button>
+    </div>
+  </section>
+
+  <!-- Upload Mode Panel -->
+  <section id="apViewUpload" style="display:none">
+    <div class="ap-dropzone" id="apDropzone"
+         ondragover="AdPulse.onDragOver(event)"
+         ondragleave="AdPulse.onDragLeave()"
+         ondrop="AdPulse.onDrop(event)"
+         onclick="document.getElementById('apFileInput').click()">
+      <input type="file" id="apFileInput" multiple accept="image/png,image/jpeg,image/webp" onchange="AdPulse.onFilePick(event)"/>
+      <div class="ap-drop-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+      </div>
+      <h2>Drop ad screenshots here</h2>
+      <p>or <span class="ap-link-text">browse local files</span> — PNG, JPG, WEBP up to 10 MB each (2 to 15 images)</p>
+    </div>
+
+    <div class="ap-thumb-strip" id="apThumbStrip"></div>
+
+    <div class="ap-upload-actions">
+      <button class="ap-btn ap-btn-primary" id="apRunBtn" onclick="AdPulse.runUploadAudit()" disabled>Run Vision Audit</button>
+      <button class="ap-btn" id="apClearBtn" onclick="AdPulse.clearUploads()" style="display:none">Clear Batch</button>
+      <span class="ap-hint" id="apFileNote"></span>
+    </div>
+
+    <div class="ap-progress" id="apProgress"><div class="ap-progress-bar"></div></div>
+    <p class="ap-hint" style="margin-top:10px">Each creative runs one vision request (~2 s). A 10-image batch takes roughly 25 s.</p>
+  </section>
+
+  <!-- Shared Feedback -->
+  <div class="ap-error-banner" id="apErrorBox" role="alert"></div>
+  <div class="ap-loader" id="apLoader">
+    <div class="ap-spinner"></div>
+    <p class="ap-hint" id="apLoaderMsg">Loading audit…</p>
+  </div>
+
+  <!-- Audit Results -->
+  <section class="ap-results" id="apResults">
+    <div class="ap-kpi-strip" id="apKpiStrip"></div>
+
+    <div class="ap-overview-row">
+      <div class="ap-panel">
+        <div class="ap-panel-head">
+          <span class="ap-panel-title">Score Comparison</span>
+          <span class="ap-panel-note">Click any bar to locate card</span>
+        </div>
+        <div id="apBenchmarkChart"></div>
+      </div>
+
+      <div class="ap-panel">
+        <div class="ap-panel-head">
+          <span class="ap-panel-title">Scoring Rubric</span>
+          <span class="ap-panel-note">10.0 pts max</span>
+        </div>
+        <div class="ap-rubric-list">
+          <div class="ap-rubric-item"><span>Hook clarity</span><span class="ap-rubric-pts">0 – 3.0</span></div>
+          <div class="ap-rubric-item"><span>CTA strength</span><span class="ap-rubric-pts">0 – 2.5</span></div>
+          <div class="ap-rubric-item"><span>Visual hierarchy</span><span class="ap-rubric-pts">0 – 2.0</span></div>
+          <div class="ap-rubric-item"><span>Offer urgency</span><span class="ap-rubric-pts">0 – 1.5</span></div>
+          <div class="ap-rubric-item"><span>Emotional resonance</span><span class="ap-rubric-pts">0 – 1.0</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ap-section-head">
+      <h2>Scored Creatives</h2>
+      <div class="ap-filter-group">
+        <button class="ap-chip is-active" data-filter="all" onclick="AdPulse.setFilter('all')">All</button>
+        <button class="ap-chip" data-filter="standout" onclick="AdPulse.setFilter('standout')">Standouts</button>
+        <button class="ap-chip" data-filter="score-desc" onclick="AdPulse.setFilter('score-desc')">Highest Score</button>
+      </div>
+    </div>
+    <div class="ap-creative-grid" id="apCreativeGrid"></div>
+
+    <div class="ap-section-head"><h2>What Separates the Winners</h2></div>
+    <div class="ap-pattern-card" id="apPatternCopy"></div>
+
+    <div class="ap-section-head"><h2>Next Test Concepts</h2></div>
+    <div class="ap-concept-grid" id="apConceptGrid"></div>
+  </section>
+</main>
+
+<!-- Creative Lightbox -->
+<div class="ap-lightbox" id="apLightbox" onclick="if (event.target === this) AdPulse.closeLightbox()">
+  <div class="ap-lightbox-box">
+    <div class="ap-lightbox-img"><img id="apLbImg" src="" alt=""/></div>
+    <div class="ap-lightbox-info">
+      <div class="ap-lightbox-head">
+        <strong id="apLbTitle"></strong>
+        <button class="ap-btn" onclick="AdPulse.closeLightbox()">Close</button>
+      </div>
+      <div id="apLbBody"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const AdPulse = (() => {
+  const FACTOR_MAX = {
+    hook_clarity: 3,
+    cta_strength: 2.5,
+    visual_hierarchy: 2,
+    offer_urgency: 1.5,
+    emotional_resonance: 1,
+  };
+  const FACTOR_LABELS = {
+    hook_clarity: 'Hook clarity',
+    cta_strength: 'CTA strength',
+    visual_hierarchy: 'Visual hierarchy',
+    offer_urgency: 'Offer urgency',
+    emotional_resonance: 'Emotional resonance',
+  };
+  const ALLOWED_MIMES = new Set(['image/png', 'image/jpeg', 'image/jpg', 'image/webp']);
+  const RING_CIRC = 2 * Math.PI * 19; // r=19
+
+  let batchFiles = [];
+  let lastPayload = null;
+  let lastUseBase64 = false;
+  let activeFilter = 'all';
+
+  const byId = (id) => document.getElementById(id);
+  const escHtml = (val) => String(val)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  function scoreTone(score) {
+    if (score >= 7.5) return '#34d399';
+    if (score >= 5.5) return '#fbbf24';
+    return '#f87171';
+  }
+
+  function animateCounter(el, target, decimals = 1, durationMs = 800) {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      el.textContent = target.toFixed(decimals);
+      return;
+    }
+    const start = performance.now();
+    const tick = (now) => {
+      const progress = Math.min((now - start) / durationMs, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = (target * eased).toFixed(decimals);
+      if (progress < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  function runMotionTimeline() {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const hasGsap = typeof window.gsap !== 'undefined' && !prefersReduced;
+
+    if (hasGsap) {
+      gsap.from('.ap-kpi-tile', { y: 14, opacity: 0, duration: 0.35, stagger: 0.08, ease: 'power2.out', clearProps: 'transform,opacity' });
+      gsap.from('.ap-overview-row .ap-panel', { y: 16, opacity: 0, duration: 0.38, delay: 0.12, stagger: 0.1, ease: 'power2.out', clearProps: 'transform,opacity' });
+      gsap.from('.ap-creative-card', { y: 18, opacity: 0, duration: 0.36, delay: 0.16, stagger: 0.09, ease: 'power2.out', clearProps: 'transform,opacity' });
+      gsap.from('.ap-concept-card', { y: 14, opacity: 0, duration: 0.32, delay: 0.22, stagger: 0.09, ease: 'power2.out', clearProps: 'transform,opacity' });
+    }
+
+    document.querySelectorAll('[data-target-width]').forEach((bar, i) => {
+      const targetW = bar.dataset.targetWidth;
+      if (hasGsap) {
+        gsap.to(bar, { width: targetW, duration: 0.55, delay: 0.18 + i * 0.018, ease: 'power2.out' });
+      } else {
+        bar.style.width = targetW;
+      }
+    });
+
+    document.querySelectorAll('[data-ring-offset]').forEach((circle, i) => {
+      const targetOffset = circle.dataset.ringOffset;
+      if (hasGsap) {
+        gsap.to(circle, { strokeDashoffset: targetOffset, duration: 0.75, delay: 0.15 + i * 0.07, ease: 'power2.out' });
+      } else {
+        circle.style.strokeDashoffset = targetOffset;
+      }
+    });
+
+    document.querySelectorAll('[data-count-to]').forEach((el) => {
+      const val = parseFloat(el.dataset.countTo);
+      const dec = parseInt(el.dataset.countDecimals || '1', 10);
+      if (!Number.isNaN(val)) animateCounter(el, val, dec, 800);
+    });
+  }
+
+  async function refreshStatus() {
+    try {
+      const res = await fetch('/api/status');
+      if (!res.ok) return;
+      const st = await res.json();
+      const dot = byId('apStatusDot');
+      const txt = byId('apStatusText');
+      if (st.groq_key_set) {
+        dot.classList.remove('warn');
+        txt.textContent = `Live Vision Ready · ${st.cached_breakdowns} cached`;
+      } else {
+        dot.classList.add('warn');
+        txt.textContent = `Sample Mode · ${st.cached_breakdowns} cached`;
+      }
+    } catch {
+      byId('apStatusText').textContent = 'Offline';
+    }
+  }
+
+  function switchMode(mode) {
+    const samplePanel = byId('apViewSample');
+    const uploadPanel = byId('apViewUpload');
+    const isSample = mode === 'sample';
+
+    samplePanel.style.display = isSample ? '' : 'none';
+    uploadPanel.style.display = isSample ? 'none' : '';
+    byId('apNavSample').classList.toggle('is-active', isSample);
+    byId('apNavUpload').classList.toggle('is-active', !isSample);
+    hideError();
+    byId('apResults').style.display = 'none';
+
+    const target = isSample ? samplePanel : uploadPanel;
+    if (typeof window.gsap !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      gsap.fromTo(target, { opacity: 0, x: isSample ? -14 : 14 }, { opacity: 1, x: 0, duration: 0.28, ease: 'power2.out', clearProps: 'transform,opacity' });
+    }
+  }
+
+  function showLoader(msg) {
+    byId('apLoaderMsg').textContent = msg;
+    byId('apLoader').style.display = 'block';
+  }
+  function hideLoader() { byId('apLoader').style.display = 'none'; }
+  function showError(msg) {
+    const box = byId('apErrorBox');
+    box.textContent = msg;
+    box.style.display = 'block';
+  }
+  function hideError() { byId('apErrorBox').style.display = 'none'; }
+
+  async function loadSample() {
+    hideError();
+    showLoader('Loading pre-computed sample audit…');
+    try {
+      const res = await fetch('/api/sample');
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ detail: res.statusText }));
+        throw new Error(err.detail || 'Failed to load sample audit.');
+      }
+      renderAudit(await res.json(), false);
+    } catch (err) {
+      showError(err.message);
+    } finally {
+      hideLoader();
+    }
+  }
+
+  function onDragOver(e) { e.preventDefault(); byId('apDropzone').classList.add('is-dragover'); }
+  function onDragLeave() { byId('apDropzone').classList.remove('is-dragover'); }
+  function onDrop(e) {
+    e.preventDefault();
+    byId('apDropzone').classList.remove('is-dragover');
+    addFiles(Array.from(e.dataTransfer.files));
+  }
+  function onFilePick(e) {
+    addFiles(Array.from(e.target.files));
+    e.target.value = '';
+  }
+
+  function addFiles(incoming) {
+    for (const file of incoming) {
+      if (!ALLOWED_MIMES.has(file.type)) continue;
+      if (batchFiles.length >= 15) break;
+      if (batchFiles.some((x) => x.name === file.name && x.size === file.size)) continue;
+      batchFiles.push(file);
+    }
+    renderThumbStrip();
+  }
+
+  function renderThumbStrip() {
+    const strip = byId('apThumbStrip');
+    const runBtn = byId('apRunBtn');
+    const clearBtn = byId('apClearBtn');
+    const note = byId('apFileNote');
+
+    if (batchFiles.length === 0) {
+      strip.style.display = 'none';
+      clearBtn.style.display = 'none';
+      runBtn.disabled = true;
+      note.textContent = '';
+      return;
+    }
+
+    strip.style.display = 'flex';
+    clearBtn.style.display = '';
+    runBtn.disabled = batchFiles.length < 2;
+    note.textContent = batchFiles.length < 2
+      ? 'Select at least 2 creatives to run an audit'
+      : `${batchFiles.length} creative${batchFiles.length === 1 ? '' : 's'} queued`;
+
+    strip.innerHTML = batchFiles.map((file, idx) => `
+      <div class="ap-thumb">
+        <img src="${URL.createObjectURL(file)}" alt="${escHtml(file.name)}"/>
+        <button class="ap-thumb-rm" type="button" aria-label="Remove ${escHtml(file.name)}" onclick="AdPulse.removeFile(${idx})">×</button>
+      </div>
+    `).join('');
+  }
+
+  function removeFile(idx) { batchFiles.splice(idx, 1); renderThumbStrip(); }
+  function clearUploads() {
+    batchFiles = [];
+    renderThumbStrip();
+    byId('apResults').style.display = 'none';
+  }
+
+  async function runUploadAudit() {
+    if (batchFiles.length < 2) return;
+    byId('apRunBtn').disabled = true;
+    byId('apProgress').style.display = 'block';
+    byId('apResults').style.display = 'none';
+    hideError();
+    showLoader(`Auditing ${batchFiles.length} creatives (~${batchFiles.length * 2} s)…`);
+
+    const form = new FormData();
+    batchFiles.forEach((f) => form.append('files', f));
+
+    try {
+      const res = await fetch('/api/audit-uploads', { method: 'POST', body: form });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ detail: res.statusText }));
+        throw new Error(err.detail || 'Upload audit failed.');
+      }
+      renderAudit(await res.json(), true);
+    } catch (err) {
+      showError(err.message);
+    } finally {
+      hideLoader();
+      byId('apRunBtn').disabled = batchFiles.length < 2;
+      byId('apProgress').style.display = 'none';
+    }
+  }
+
+  function resolveImageSrc(bd, useBase64) {
+    return (useBase64 && bd.image_b64)
+      ? `data:image/jpeg;base64,${bd.image_b64}`
+      : (bd.image_path || `/ads/${bd.filename}`);
+  }
+
+  function buildSignalRows(bd) {
+    return [
+      ['Hook', bd.hook],
+      ['CTA', bd.cta],
+      ['Visual style', bd.visual_style],
+      ['Palette', bd.color_palette],
+      ['Offer', bd.offer_type],
+      ['Copy tone', bd.copy_tone],
+      ['Emotion', bd.emotion_target],
+      ['Audience', bd.estimated_audience],
+    ]
+      .filter(([, val]) => val)
+      .map(([k, val]) => `<tr><td>${k}</td><td>${escHtml(val)}</td></tr>`)
+      .join('');
+  }
+
+  function setFilter(mode) {
+    activeFilter = mode;
+    document.querySelectorAll('.ap-chip').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.filter === mode);
+    });
+    if (lastPayload) renderCardsOnly(lastPayload, lastUseBase64, false);
+  }
+
+  function renderAudit(data, useBase64) {
+    lastPayload = data;
+    lastUseBase64 = useBase64;
+    const { breakdowns = [], report = {} } = data;
+    const scoredList = report.scored_ads || [];
+    const scoreMap = Object.fromEntries(scoredList.map((s) => [s.ad_id, s]));
+
+    const numericScores = scoredList.map((s) => s.score).filter((n) => typeof n === 'number');
+    const avgScore = numericScores.length ? numericScores.reduce((a, b) => a + b, 0) / numericScores.length : 0;
+    const bestItem = scoredList.reduce((best, cur) => (!best || (cur.score || 0) > (best.score || 0) ? cur : best), null);
+    const clearHierarchy = breakdowns.filter((b) => b.visual_hierarchy_clear).length;
+
+    byId('apKpiStrip').innerHTML = `
+      <div class="ap-kpi-tile">
+        <div class="ap-kpi-label">Creatives Audited</div>
+        <div class="ap-kpi-value" data-count-to="${breakdowns.length}" data-count-decimals="0">0</div>
+        <div class="ap-kpi-sub">Batch sample size</div>
+      </div>
+      <div class="ap-kpi-tile">
+        <div class="ap-kpi-label">Average Score</div>
+        <div class="ap-kpi-value"><span data-count-to="${avgScore.toFixed(1)}" data-count-decimals="1">0.0</span></div>
+        <div class="ap-kpi-sub">Out of 10.0 pts</div>
+      </div>
+      <div class="ap-kpi-tile">
+        <div class="ap-kpi-label">Top Score</div>
+        <div class="ap-kpi-value"><span data-count-to="${(bestItem?.score || 0).toFixed(1)}" data-count-decimals="1">0.0</span></div>
+        <div class="ap-kpi-sub">${escHtml(bestItem?.ad_id || '—')}</div>
+      </div>
+      <div class="ap-kpi-tile">
+        <div class="ap-kpi-label">Clear Hierarchy</div>
+        <div class="ap-kpi-value"><span data-count-to="${clearHierarchy}" data-count-decimals="0">0</span> / ${breakdowns.length}</div>
+        <div class="ap-kpi-sub">Scannable focal order</div>
+      </div>
+    `;
+
+    byId('apBenchmarkChart').innerHTML = breakdowns.map((bd) => {
+      const s = scoreMap[bd.ad_id]?.score ?? 0;
+      const pct = Math.min(Math.max((s / 10) * 100, 0), 100);
+      return `
+        <div class="ap-bench-row" onclick="AdPulse.focusCard('${escHtml(bd.ad_id)}')">
+          <span class="ap-bench-name">${escHtml(bd.filename || bd.ad_id)}</span>
+          <div class="ap-bench-track"><div class="ap-bench-fill" data-target-width="${pct}%"></div></div>
+          <span class="ap-bench-score">${typeof s === 'number' ? s.toFixed(1) : '—'}</span>
+        </div>
+      `;
+    }).join('');
+
+    renderCardsOnly(data, useBase64, true);
+
+    byId('apPatternCopy').textContent = report.pattern_analysis || 'No pattern summary available.';
+    byId('apConceptGrid').innerHTML = (report.creative_ideas || []).map((idea) => `
+      <article class="ap-concept-card">
+        <span class="ap-concept-fmt">${escHtml(idea.format || 'Concept')}</span>
+        <h3>${escHtml(idea.title)}</h3>
+        <p>${escHtml(idea.rationale)}</p>
+      </article>
+    `).join('');
+
+    byId('apResults').style.display = 'block';
+    runMotionTimeline();
+  }
+
+  function renderCardsOnly(data, useBase64, animate = false) {
+    const { breakdowns = [], report = {} } = data;
+    const topSet = new Set(report.top_performers || []);
+    const lowSet = new Set(report.bottom_performers || []);
+    const scoreMap = Object.fromEntries((report.scored_ads || []).map((s) => [s.ad_id, s]));
+
+    let items = [...breakdowns];
+    if (activeFilter === 'standout') {
+      items = items.filter((b) => topSet.has(b.ad_id));
+    } else if (activeFilter === 'score-desc') {
+      items.sort((a, b) => (scoreMap[b.ad_id]?.score || 0) - (scoreMap[a.ad_id]?.score || 0));
+    }
+
+    byId('apCreativeGrid').innerHTML = items.map((bd) => {
+      const scored = scoreMap[bd.ad_id] || {};
+      const score = typeof scored.score === 'number' ? scored.score : null;
+      const tone = score !== null ? scoreTone(score) : '#9aa3b8';
+      const offset = score !== null ? RING_CIRC * (1 - Math.min(score / 10, 1)) : RING_CIRC;
+      const sb = scored.score_breakdown || {};
+      const imgSrc = resolveImageSrc(bd, useBase64);
+
+      const bars = Object.entries(FACTOR_MAX).map(([key, max]) => {
+        const val = sb[key] || 0;
+        const pct = Math.round((val / max) * 100);
+        return `
+          <div class="ap-factor-row">
+            <span class="ap-factor-name">${FACTOR_LABELS[key]}</span>
+            <div class="ap-factor-track"><div class="ap-factor-fill" data-target-width="${pct}%"></div></div>
+            <span class="ap-factor-val">${val}</span>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <article class="ap-creative-card" id="ap-card-${escHtml(bd.ad_id)}">
+          <div class="ap-media-wrap" onclick="AdPulse.openLightbox('${escHtml(bd.ad_id)}')">
+            <img src="${imgSrc}" alt="${escHtml(bd.filename || bd.ad_id)}" loading="lazy"/>
+            <span class="ap-zoom-hint">Inspect creative</span>
+          </div>
+          <div class="ap-card-body">
+            <div class="ap-card-top">
+              <div class="ap-ring">
+                <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
+                  <circle cx="23" cy="23" r="19" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3.5"/>
+                  <circle cx="23" cy="23" r="19" fill="none" stroke="${tone}" stroke-width="3.5"
+                          stroke-linecap="round" stroke-dasharray="${RING_CIRC}" stroke-dashoffset="${RING_CIRC}"
+                          data-ring-offset="${offset}"/>
+                </svg>
+                <span class="ap-ring-val" style="color:${tone}" ${score !== null ? `data-count-to="${score.toFixed(1)}" data-count-decimals="1"` : ''}>
+                  ${score !== null ? '0.0' : '?'}
+                </span>
+              </div>
+              <div class="ap-card-name">${escHtml(bd.filename || bd.ad_id)}</div>
+            </div>
+
+            <div class="ap-tags">
+              ${topSet.has(bd.ad_id) ? '<span class="ap-tag standout">Standout</span>' : ''}
+              ${lowSet.has(bd.ad_id) ? '<span class="ap-tag weak">Needs work</span>' : ''}
+              ${bd.visual_style ? `<span class="ap-tag">${escHtml(bd.visual_style)}</span>` : ''}
+              ${bd.copy_tone ? `<span class="ap-tag">${escHtml(bd.copy_tone)}</span>` : ''}
+            </div>
+
+            ${scored.verdict ? `<p class="ap-verdict">${escHtml(scored.verdict)}</p>` : ''}
+            ${bars}
+
+            <details class="ap-drawer">
+              <summary>Signal breakdown</summary>
+              <table class="ap-signal-table"><tbody>${buildSignalRows(bd)}</tbody></table>
+            </details>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    if (!animate) {
+      document.querySelectorAll('#apCreativeGrid [data-target-width]').forEach((bar) => {
+        bar.style.width = bar.dataset.targetWidth;
+      });
+      document.querySelectorAll('#apCreativeGrid [data-ring-offset]').forEach((circle) => {
+        circle.style.strokeDashoffset = circle.dataset.ringOffset;
+      });
+      document.querySelectorAll('#apCreativeGrid [data-count-to]').forEach((el) => {
+        el.textContent = parseFloat(el.dataset.countTo).toFixed(1);
+      });
+    }
+  }
+
+  function focusCard(adId) {
+    const card = byId(`ap-card-${adId}`);
+    if (!card) return;
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card.classList.add('is-highlighted');
+    setTimeout(() => card.classList.remove('is-highlighted'), 1400);
+  }
+
+  function openLightbox(adId) {
+    if (!lastPayload) return;
+    const bd = (lastPayload.breakdowns || []).find((x) => x.ad_id === adId);
+    if (!bd) return;
+    const scored = (lastPayload.report?.scored_ads || []).find((s) => s.ad_id === adId) || {};
+    byId('apLbImg').src = resolveImageSrc(bd, lastUseBase64);
+    byId('apLbTitle').textContent = bd.filename || bd.ad_id;
+    byId('apLbBody').innerHTML = `
+      ${typeof scored.score === 'number' ? `<p style="margin-bottom:10px"><strong>Score:</strong> ${scored.score.toFixed(1)} / 10</p>` : ''}
+      ${scored.verdict ? `<p style="color:var(--ap-muted);margin-bottom:14px">${escHtml(scored.verdict)}</p>` : ''}
+      <table class="ap-signal-table"><tbody>${buildSignalRows(bd)}</tbody></table>
+    `;
+    byId('apLightbox').classList.add('is-open');
+  }
+
+  function closeLightbox() { byId('apLightbox').classList.remove('is-open'); }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeLightbox();
+  });
+
+  window.addEventListener('DOMContentLoaded', () => {
+    refreshStatus();
+    loadSample();
+  });
+
+  return {
+    switchMode,
+    loadSample,
+    onDragOver,
+    onDragLeave,
+    onDrop,
+    onFilePick,
+    removeFile,
+    clearUploads,
+    runUploadAudit,
+    setFilter,
+    focusCard,
+    openLightbox,
+    closeLightbox,
+  };
+})();
+</script>
+</body>
+</html>
